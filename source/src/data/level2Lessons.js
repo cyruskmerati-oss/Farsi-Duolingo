@@ -78,11 +78,31 @@ export const levelTwoLessons = [
       word('پسر خواهر', 'pesar khāhar', 'nephew', '👦'),
     ],
     assembly: ['مادر', 'پدر', 'خواهر', 'برادر', 'مادربزرگ', 'پدربزرگ'],
-    sentence: {
-      persian: 'این مادر من است.',
-      pronunciation: 'in mādar-e man ast',
-      english: 'This is my mother.',
-    },
+    sentences: [
+      {
+        persian: 'این مادر من است.',
+        pronunciation: 'in mādar-e man ast',
+        english: 'This is my mother.',
+      },
+      {
+        persian: 'من یک خواهر دارم.',
+        pronunciation: 'man yek khāhar dāram',
+        english: 'I have a sister.',
+        emoji: '👧',
+      },
+      {
+        persian: 'من یک برادر دارم.',
+        pronunciation: 'man yek barādar dāram',
+        english: 'I have a brother.',
+        emoji: '👦',
+      },
+      {
+        persian: 'او مادر من است.',
+        pronunciation: 'u mādar-e man ast',
+        english: 'She is my mother.',
+        emoji: '👩',
+      },
+    ],
   },
   {
     id: 3,
