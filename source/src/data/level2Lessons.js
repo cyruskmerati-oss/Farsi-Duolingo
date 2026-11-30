@@ -102,6 +102,12 @@ export const levelTwoLessons = [
         english: 'She is my mother.',
         emoji: '👩',
       },
+      {
+        persian: 'او پدر من است.',
+        pronunciation: 'u pedar-e man ast',
+        english: 'He is my father.',
+        emoji: '👨',
+      },
     ],
   },
   {
