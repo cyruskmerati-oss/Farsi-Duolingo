@@ -477,6 +477,7 @@ export default function LevelTwoLessons({ onBack }) {
     setCelebration(false)
     setAdventure(false)
   }
+  const miniSentences = lesson?.sentences || (lesson?.sentence ? [lesson.sentence] : [])
 
   if (adventure) {
     return (
@@ -591,10 +592,10 @@ export default function LevelTwoLessons({ onBack }) {
         />
       )}
       {lesson.quiz && <ChoiceActivity activity={lesson.quiz} onComplete={null} />}
-      {lesson.sentence && (
+      {miniSentences.length > 0 && (
         <>
-          <h3 style={{ ...heading, fontSize: '1.25rem', marginTop: 20 }}>Mini sentence</h3>
-          <SentenceCard sentence={lesson.sentence} />
+          <h3 style={{ ...heading, fontSize: '1.25rem', marginTop: 20 }}>Mini sentence{miniSentences.length > 1 ? 's' : ''}</h3>
+          {miniSentences.map((sentence, index) => <SentenceCard key={`${sentence.persian}-${index}`} sentence={sentence} />)}
         </>
       )}
       <div style={{ ...cardStyle, textAlign: 'center', padding: 18, marginTop: 16 }}>
