@@ -141,9 +141,10 @@ export const levelTwoLessons = [
       choices: ['خرگوش', 'گربه', 'ماهی'],
     },
     sentence: {
-      persian: 'این گربه است.',
-      pronunciation: 'in gorbeh ast',
-      english: 'This is a cat.',
+      persian: 'این خرگوش است.',
+      pronunciation: 'in khargush ast',
+      english: 'This is a rabbit.',
+      emoji: '🐰',
     },
   },
   {
