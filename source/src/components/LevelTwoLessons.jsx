@@ -191,6 +191,30 @@ function ChoiceActivity({ activity, onComplete }) {
   )
 }
 
+function PictureQuiz({ activities }) {
+  const [index, setIndex] = useState(0)
+  const activity = activities[index]
+
+  if (!activity) {
+    return (
+      <div style={{ ...cardStyle, padding: 20, marginBottom: 16, textAlign: 'center' }}>
+        <div style={{ fontSize: '2rem' }}>🎉 🐾</div>
+        <div lang="fa" dir="rtl" style={{ color: colors.green, fontFamily: "'Vazirmatn',serif", fontSize: '1.5rem', fontWeight: 900, marginTop: 6 }}>آفرین! 🌟</div>
+        <div style={{ color: colors.ink, fontWeight: 800, marginTop: 5 }}>You finished the animal picture quiz!</div>
+      </div>
+    )
+  }
+
+  return (
+    <>
+      <div style={{ textAlign: 'center', color: colors.pale, fontSize: '.8rem', fontWeight: 800, margin: '4px 0 8px' }}>
+        Animal picture quiz · {index + 1} of {activities.length}
+      </div>
+      <ChoiceActivity key={activity.answer} activity={activity} onComplete={() => setIndex((current) => current + 1)} />
+    </>
+  )
+}
+
 function WordBuilder({ answer, prompt, onComplete }) {
   const tiles = Array.from(answer.replace(/\u200c/g, '')).map((letter, index) => ({
     id: index,
@@ -591,7 +615,7 @@ export default function LevelTwoLessons({ onBack }) {
           onComplete={null}
         />
       )}
-      {lesson.quiz && <ChoiceActivity activity={lesson.quiz} onComplete={null} />}
+      {lesson.quizzes ? <PictureQuiz activities={lesson.quizzes} /> : lesson.quiz && <ChoiceActivity activity={lesson.quiz} onComplete={null} />}
       {miniSentences.length > 0 && (
         <>
           <h3 style={{ ...heading, fontSize: '1.25rem', marginTop: 20 }}>Mini sentence{miniSentences.length > 1 ? 's' : ''}</h3>
