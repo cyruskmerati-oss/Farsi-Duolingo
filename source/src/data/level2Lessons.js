@@ -135,16 +135,16 @@ export const levelTwoLessons = [
       word('مارمولک', 'mārmulak', 'lizard', '🦎'),
     ],
     quizzes: [
-      { prompt: 'Which animal is this?', emoji: '🐰', answer: 'خرگوش', choices: ['خرگوش', 'گربه', 'سگ'] },
-      { prompt: 'Which animal is this?', emoji: '🐶', answer: 'سگ', choices: ['سگ', 'اسب', 'شیر'] },
+      { prompt: 'Which animal is this?', emoji: '🐰', answer: 'خرگوش', choices: ['گربه', 'سگ', 'خرگوش'] },
+      { prompt: 'Which animal is this?', emoji: '🐶', answer: 'سگ', choices: ['اسب', 'سگ', 'شیر'] },
       { prompt: 'Which animal is this?', emoji: '🦊', answer: 'روباه', choices: ['روباه', 'زرافه', 'سنجاب'] },
-      { prompt: 'Which animal is this?', emoji: '🦒', answer: 'زرافه', choices: ['زرافه', 'طاووس', 'مارمولک'] },
-      { prompt: 'Which animal is this?', emoji: '🐝', answer: 'زنبور', choices: ['زنبور', 'مورچه', 'حشره'] },
+      { prompt: 'Which animal is this?', emoji: '🦒', answer: 'زرافه', choices: ['طاووس', 'مارمولک', 'زرافه'] },
+      { prompt: 'Which animal is this?', emoji: '🐝', answer: 'زنبور', choices: ['مورچه', 'زنبور', 'حشره'] },
       { prompt: 'Which animal is this?', emoji: '🐜', answer: 'مورچه', choices: ['مورچه', 'زنبور', 'ماهی'] },
-      { prompt: 'Which animal is this?', emoji: '🦚', answer: 'طاووس', choices: ['طاووس', 'مرغابی', 'پرنده'] },
-      { prompt: 'Which animal is this?', emoji: '🐿️', answer: 'سنجاب', choices: ['سنجاب', 'مارمولک', 'خرگوش'] },
+      { prompt: 'Which animal is this?', emoji: '🦚', answer: 'طاووس', choices: ['مرغابی', 'پرنده', 'طاووس'] },
+      { prompt: 'Which animal is this?', emoji: '🐿️', answer: 'سنجاب', choices: ['مارمولک', 'سنجاب', 'خرگوش'] },
       { prompt: 'Which animal is this?', emoji: '🦎', answer: 'مارمولک', choices: ['مارمولک', 'سنجاب', 'مورچه'] },
-      { prompt: 'Which animal is this?', emoji: '🦆', answer: 'مرغابی', choices: ['مرغابی', 'پرنده', 'ماهی'] },
+      { prompt: 'Which animal is this?', emoji: '🦆', answer: 'مرغابی', choices: ['پرنده', 'ماهی', 'مرغابی'] },
     ],
     sentence: {
       persian: 'این خرگوش است.',
@@ -553,3 +553,4 @@ export const levelTwoAdventure = {
     learnedEnglish: 'You learned 100 Persian words!',
   },
 }
+
