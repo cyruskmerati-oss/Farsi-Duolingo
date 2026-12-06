@@ -429,7 +429,7 @@ function ReviewLesson({ onBack, onDone }) {
       <div style={{ ...cardStyle, padding: 14, marginTop: 12 }}>
         <div style={{ color: colors.blue, fontWeight: 900, marginBottom: 5 }}>More words to revisit</div>
         <div lang="fa" dir="rtl" style={{ fontFamily: "'Vazirmatn',serif", color: colors.ink, lineHeight: 1.9 }}>
-          مدرسه · مادربزرگ · کتابخانه · آشپزخانه · هواپیما · آتش‌نشان · اسباب‌بازی
+          مدرسه · مادربزرگ · کتابخانه · آشپزخانه · هواپیما · آتش‌نشان · اسباب بازی
         </div>
       </div>
     </div>
@@ -635,3 +635,4 @@ export default function LevelTwoLessons({ onBack }) {
     </div>
   )
 }
+
