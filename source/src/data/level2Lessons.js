@@ -294,6 +294,11 @@ export const levelTwoLessons = [
       word('ابری', 'abri', 'cloudy', '☁️'),
       word('باد', 'bād', 'wind', '💨'),
       word('برف', 'barf', 'snow', '❄️'),
+      word('آفتابی', 'āftābi', 'sunny', '☀️'),
+      word('مرطوب', 'martub', 'humid', '💧'),
+      word('خشک', 'khoshk', 'dry', '🏜️'),
+      word('یخبندان', 'yakhbandān', 'frost / freezing', '🧊'),
+      word('سیل', 'seyl', 'flood', '🌊'),
     ],
     sentence: {
       persian: 'هوا سرد است.',
@@ -315,6 +320,16 @@ export const levelTwoLessons = [
       word('دهان', 'dahān', 'mouth', '👄'),
       word('دست', 'dast', 'hand', '✋'),
       word('پا', 'pā', 'foot / leg', '🦶'),
+      word('مغز', 'maghz', 'brain', '🧠'),
+      word('پوست', 'pust', 'skin', '🧴'),
+      word('ناخن', 'nākhon', 'nail', '💅'),
+      word('بازو', 'bāzu', 'arm', '💪'),
+      word('زانو', 'zānu', 'knee', '🦵'),
+      word('ران', 'rān', 'thigh', '🦵'),
+      word('شانه', 'shāneh', 'shoulder', '🤷'),
+      word('ساق پا', 'sāgh-e pā', 'shin / lower leg', '🦵'),
+      word('شکم', 'shekam', 'stomach / belly', '🧍'),
+      word('قلب', 'ghalb', 'heart', '❤️'),
     ],
     quiz: {
       prompt: 'Find the body part',
@@ -593,5 +608,6 @@ export const levelTwoAdventure = {
     learnedEnglish: 'You learned 100 Persian words!',
   },
 }
+
 
 
