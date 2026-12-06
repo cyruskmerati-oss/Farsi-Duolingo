@@ -294,6 +294,11 @@ export const levelTwoLessons = [
       word('ابری', 'abri', 'cloudy', '☁️'),
       word('باد', 'bād', 'wind', '💨'),
       word('برف', 'barf', 'snow', '❄️'),
+      word('آفتابی', 'āftābi', 'sunny', '☀️'),
+      word('مرطوب', 'martub', 'humid', '💧'),
+      word('خشک', 'khoshk', 'dry', '🏜️'),
+      word('یخبندان', 'yakhbandān', 'frost / freezing', '🧊'),
+      word('سیل', 'seyl', 'flood', '🌊'),
     ],
     sentence: {
       persian: 'هوا سرد است.',
@@ -593,5 +598,6 @@ export const levelTwoAdventure = {
     learnedEnglish: 'You learned 100 Persian words!',
   },
 }
+
 
 
