@@ -163,12 +163,24 @@ export const levelTwoLessons = [
       word('موز', 'moz', 'banana', '🍌'),
       word('نان', 'nān', 'bread', '🍞'),
       word('پنیر', 'panir', 'cheese', '🧀'),
-      word('تخم‌مرغ', 'tokhm-morgh', 'egg', '🥚'),
+      word('تخم مرغ', 'tokhm-morgh', 'egg', '🥚'),
       word('برنج', 'berenj', 'rice', '🍚'),
       word('سبزی', 'sabzi', 'vegetables / greens', '🥬'),
       word('میوه', 'miveh', 'fruit', '🍇'),
+      word('چای', 'chāy', 'tea', '🍵'),
+      word('قهوه', 'qahveh', 'coffee', '☕'),
+      word('شیرینی', 'shirini', 'sweets / pastry', '🍰'),
+      word('زیتون', 'zeytun', 'olive', '🫒'),
+      word('هندوانه', 'hendevāneh', 'watermelon', '🍉'),
+      word('گردو', 'gerdu', 'walnut', '🌰'),
+      word('کشمش', 'keshmesh', 'raisins', '🍇'),
+      word('سالاد', 'sālad', 'salad', '🥗'),
+      word('سرکه', 'serkeh', 'vinegar', '🧴'),
+      word('لیمو', 'limu', 'lemon', '🍋'),
+      word('پرتقال', 'porteghāl', 'orange', '🍊'),
+      word('سوپ', 'sup', 'soup', '🍲'),
     ],
-    assembly: ['سیب', 'برنج', 'تخم‌مرغ'],
+    assembly: ['سیب', 'برنج', 'تخم مرغ'],
     sentence: {
       persian: 'من سیب می‌خورم.',
       pronunciation: 'man sib mikhoram',
@@ -553,4 +565,5 @@ export const levelTwoAdventure = {
     learnedEnglish: 'You learned 100 Persian words!',
   },
 }
+
 
