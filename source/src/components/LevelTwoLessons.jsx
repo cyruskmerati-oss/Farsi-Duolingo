@@ -539,7 +539,7 @@ export default function LevelTwoLessons({ onBack }) {
   if (!lesson) {
     return (
       <div style={{ padding: '16px 16px 70px' }}>
-        <Header title="📚 Level 2 — Words & Sentences" subtitle="A fun Persian classroom: read, listen, build words, and make your first sentences." onBack={onBack} color="#2e9e6e" />
+        <Header title="📚 Level 2 — Words" subtitle="A fun Persian classroom: read, listen, and build words." onBack={onBack} color="#2e9e6e" />
         <div style={{ display: 'flex', flexDirection: 'column', gap: 11 }}>
           {levelTwoLessons.map((item) => (
             <button

@@ -3,7 +3,7 @@ import BackHeader from './BackHeader.jsx'
 import Card from './Card.jsx'
 import { playClip } from '../audio/engine.js'
 import { letterClip, wordClip } from '../data/lookup.js'
-import { primaryButton } from '../ui/tokens.js'
+import { primaryButton, secondaryButton } from '../ui/tokens.js'
 
 /**
  * Which forms this letter teaches, in the order they are shown.
@@ -85,7 +85,7 @@ const speakerButton = {
   flexShrink: 0,
 }
 
-export default function LetterDetail({ letterData, onBack, onNext }) {
+export default function LetterDetail({ letterData, onBack, onPrevious, onNext }) {
   const [revealed, setRevealed] = useState(() => new Set())
   const forms = formsOf(letterData)
   const allRevealed = revealed.size >= forms.length
@@ -256,7 +256,21 @@ export default function LetterDetail({ letterData, onBack, onNext }) {
       </div>
 
       {allRevealed ? (
-        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
+          <button
+            className="bb"
+            disabled={!onPrevious}
+            onClick={onPrevious}
+            style={{
+              ...secondaryButton,
+              fontSize: '1rem',
+              padding: '12px 28px',
+              cursor: onPrevious ? 'pointer' : 'not-allowed',
+              opacity: onPrevious ? 1 : 0.45,
+            }}
+          >
+            ← Previous Letter
+          </button>
           <button
             className="bb"
             onClick={onNext}
@@ -280,3 +294,4 @@ export default function LetterDetail({ letterData, onBack, onNext }) {
     </div>
   )
 }
+
