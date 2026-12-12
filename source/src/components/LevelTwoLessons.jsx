@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { wordAudio } from '../data/audio.js'
 import { levelTwoAdventure, levelTwoLessons } from '../data/level2Lessons.js'
-import { playClip, cheer } from '../audio/engine.js'
+import { playClip, cheer, firework } from '../audio/engine.js'
 import { heading, primaryButton, secondaryButton } from '../ui/tokens.js'
 
 const colors = {
@@ -255,7 +255,10 @@ function PairPictureQuiz({ words, pairStart, onContinue }) {
       <ChoiceActivity
         key={`${pairStart}-${questionIndex}`}
         activity={activity}
-        onComplete={() => setQuestionIndex((current) => current + 1)}
+        onComplete={() => {
+          if (pair.length === 2 && questionIndex === pair.length - 1) firework()
+          setQuestionIndex((current) => current + 1)
+        }}
         continueLabel={questionIndex === pair.length - 1 ? 'Finish picture quiz →' : 'Next picture →'}
       />
     </>

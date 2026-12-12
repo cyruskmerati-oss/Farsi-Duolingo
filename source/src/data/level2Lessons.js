@@ -18,7 +18,7 @@ export const levelTwoLessons = [
       word('معلم', 'mo’allem', 'teacher', '👩‍🏫'),
       word('دانش‌آموز', 'dānesh-āmuz', 'student', '🧑‍🎓'),
       word('همکلاسی', 'hamkelāsi', 'classmate', '🧑‍🤝‍🧑'),
-      word('کلاس', 'kelās', 'class', '🏫'),
+      word('کلاس', 'kelās', 'class', '🧑‍🏫🪑'),
       word('کتاب', 'ketāb', 'book', '📘'),
       word('دفتر', 'daftar', 'notebook', '📓'),
       word('مداد', 'medād', 'pencil', '✏️'),
@@ -699,6 +699,5 @@ export const levelTwoAdventure = {
     learnedEnglish: 'You learned 100 Persian words!',
   },
 }
-
 
 

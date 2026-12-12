@@ -205,3 +205,49 @@ export function cheer() {
     }
   } catch {}
 }
+
+/** A short pop and sparkle for completing a two-picture quiz set. */
+export function firework() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext
+    if (!AC) return
+    ctx = ctx || new AC()
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {})
+
+    const t0 = ctx.currentTime
+    const master = ctx.createGain()
+    master.gain.setValueAtTime(0.0001, t0)
+    master.gain.exponentialRampToValueAtTime(0.3, t0 + 0.02)
+    master.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.72)
+    master.connect(ctx.destination)
+
+    const pop = ctx.createOscillator()
+    const popGain = ctx.createGain()
+    pop.type = 'sine'
+    pop.frequency.setValueAtTime(190, t0)
+    pop.frequency.exponentialRampToValueAtTime(82, t0 + 0.18)
+    popGain.gain.setValueAtTime(0.0001, t0)
+    popGain.gain.exponentialRampToValueAtTime(0.55, t0 + 0.012)
+    popGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.2)
+    pop.connect(popGain)
+    popGain.connect(master)
+    pop.start(t0)
+    pop.stop(t0 + 0.22)
+
+    for (const [i, freq] of [1046.5, 1318.51, 1567.98, 2093].entries()) {
+      const sparkle = ctx.createOscillator()
+      const gain = ctx.createGain()
+      const at = t0 + 0.12 + i * 0.1
+      sparkle.type = 'triangle'
+      sparkle.frequency.setValueAtTime(freq, at)
+      sparkle.frequency.exponentialRampToValueAtTime(freq * 1.45, at + 0.12)
+      gain.gain.setValueAtTime(0.0001, at)
+      gain.gain.exponentialRampToValueAtTime(0.2, at + 0.012)
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.18)
+      sparkle.connect(gain)
+      gain.connect(master)
+      sparkle.start(at)
+      sparkle.stop(at + 0.2)
+    }
+  } catch {}
+}
