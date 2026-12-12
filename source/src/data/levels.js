@@ -32,8 +32,9 @@ export const levelColors = {
 
 export const levelLabels = {
   "1": "Alefba",
-  "2": "Words & Sentences",
-  "3": "Coming Soon",
+  "2": "Words",
+  "3": "Sentences",
   "4": "Coming Soon",
   "5": "Coming Soon"
 }
+

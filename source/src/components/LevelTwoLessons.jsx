@@ -125,7 +125,7 @@ function WordCard({ item }) {
   )
 }
 
-function ChoiceActivity({ activity, onComplete }) {
+function ChoiceActivity({ activity, onComplete, continueLabel = 'Continue →' }) {
   const [selected, setSelected] = useState(null)
   const correct = selected === activity.answer
 
@@ -184,10 +184,81 @@ function ChoiceActivity({ activity, onComplete }) {
       )}
       {correct && onComplete && (
         <button className="bb" onClick={onComplete} style={{ ...primaryButton, marginTop: 12 }}>
-          Continue →
+          {continueLabel}
         </button>
       )}
     </div>
+  )
+}
+
+function pictureChoices(words, correctIndex) {
+  const correct = words[correctIndex]
+  const distractors = []
+
+  for (let offset = 1; distractors.length < 2 && offset < words.length; offset += 1) {
+    const candidate = words[(correctIndex + offset) % words.length]
+    const alreadyUsed = distractors.some((item) => item.persian === candidate.persian)
+    if (candidate.persian !== correct.persian && candidate.emoji !== correct.emoji && !alreadyUsed) {
+      distractors.push(candidate)
+    }
+  }
+
+  const options = [correct, ...distractors]
+  const correctPosition = correctIndex % options.length
+  const choices = Array(options.length)
+  choices[correctPosition] = correct.persian
+
+  let optionIndex = 1
+  for (let position = 0; position < choices.length; position += 1) {
+    if (position !== correctPosition) {
+      choices[position] = options[optionIndex].persian
+      optionIndex += 1
+    }
+  }
+
+  return choices
+}
+
+function PairPictureQuiz({ words, pairStart, onContinue }) {
+  const [questionIndex, setQuestionIndex] = useState(0)
+  const pair = words.slice(pairStart, pairStart + 2)
+  const wordIndex = pairStart + questionIndex
+  const item = pair[questionIndex]
+
+  if (!item) {
+    return (
+      <div style={{ ...cardStyle, padding: 22, textAlign: 'center' }}>
+        <div aria-hidden="true" style={{ fontSize: '2.5rem' }}>🎉 🖼️</div>
+        <div lang="fa" dir="rtl" style={{ color: colors.green, fontFamily: "'Vazirmatn',serif", fontSize: '1.55rem', fontWeight: 900, marginTop: 7 }}>
+          آفرین! 🌟
+        </div>
+        <div style={{ color: colors.ink, fontWeight: 800, marginTop: 5 }}>You finished this picture quiz!</div>
+        <button className="bb" onClick={onContinue} style={{ ...primaryButton, marginTop: 15 }}>
+          Continue learning →
+        </button>
+      </div>
+    )
+  }
+
+  const activity = {
+    prompt: 'Which word matches this picture?',
+    emoji: item.emoji,
+    answer: item.persian,
+    choices: pictureChoices(words, wordIndex),
+  }
+
+  return (
+    <>
+      <div style={{ textAlign: 'center', color: colors.pale, fontSize: '.8rem', fontWeight: 800, margin: '4px 0 8px' }}>
+        Picture quiz · {questionIndex + 1} of {pair.length}
+      </div>
+      <ChoiceActivity
+        key={`${pairStart}-${questionIndex}`}
+        activity={activity}
+        onComplete={() => setQuestionIndex((current) => current + 1)}
+        continueLabel={questionIndex === pair.length - 1 ? 'Finish picture quiz →' : 'Next picture →'}
+      />
+    </>
   )
 }
 
@@ -370,7 +441,34 @@ function SentenceCard({ sentence }) {
 
 function LessonWords({ lesson, onPractice, onBack }) {
   const [index, setIndex] = useState(0)
+  const [pairStart, setPairStart] = useState(null)
   const item = lesson.words[index]
+
+  if (pairStart !== null) {
+    const pairLength = Math.min(2, lesson.words.length - pairStart)
+    const nextIndex = pairStart + pairLength
+
+    return (
+      <div style={{ padding: '16px 16px 70px' }}>
+        <Header title={`${lesson.emoji} Lesson ${lesson.id}: ${lesson.title}`} subtitle="Name the pictures with the words you just learned." onBack={onBack} color="#2e9e6e" />
+        <button onClick={() => setPairStart(null)} style={{ ...secondaryButton, padding: '8px 14px', fontSize: '.82rem', marginBottom: 12 }}>
+          ← Back to word cards
+        </button>
+        <PairPictureQuiz
+          words={lesson.words}
+          pairStart={pairStart}
+          onContinue={() => {
+            setPairStart(null)
+            if (nextIndex < lesson.words.length) setIndex(nextIndex)
+            else onPractice()
+          }}
+        />
+      </div>
+    )
+  }
+
+  const endsPair = (index + 1) % 2 === 0 || index === lesson.words.length - 1
+
   return (
     <div style={{ padding: '16px 16px 70px' }}>
       <Header title={`${lesson.emoji} Lesson ${lesson.id}: ${lesson.title}`} subtitle={lesson.fa} onBack={onBack} color="#2e9e6e" />
@@ -385,13 +483,13 @@ function LessonWords({ lesson, onPractice, onBack }) {
         <button onClick={() => setIndex((current) => Math.max(0, current - 1))} disabled={index === 0} style={{ ...secondaryButton, opacity: index === 0 ? 0.5 : 1 }}>
           ← Previous
         </button>
-        {index < lesson.words.length - 1 ? (
+        {!endsPair ? (
           <button className="bb" onClick={() => setIndex((current) => current + 1)} style={primaryButton}>
             Next word →
           </button>
         ) : (
-          <button className="bb" onClick={onPractice} style={primaryButton}>
-            Practice these words →
+          <button className="bb" onClick={() => setPairStart(index - (index % 2))} style={primaryButton}>
+            Picture quiz ({index % 2 === 0 ? 1 : 2} question{index % 2 === 0 ? '' : 's'}) →
           </button>
         )}
       </div>
@@ -429,7 +527,7 @@ function ReviewLesson({ onBack, onDone }) {
       <div style={{ ...cardStyle, padding: 14, marginTop: 12 }}>
         <div style={{ color: colors.blue, fontWeight: 900, marginBottom: 5 }}>More words to revisit</div>
         <div lang="fa" dir="rtl" style={{ fontFamily: "'Vazirmatn',serif", color: colors.ink, lineHeight: 1.9 }}>
-          مدرسه · مادربزرگ · کتابخانه · آشپزخانه · هواپیما · آتش‌نشان · اسباب‌بازی
+          مدرسه · مادربزرگ · کتابخانه · آشپزخانه · هواپیما · آتش‌نشان · اسباب بازی
         </div>
       </div>
     </div>
@@ -539,7 +637,7 @@ export default function LevelTwoLessons({ onBack }) {
   if (!lesson) {
     return (
       <div style={{ padding: '16px 16px 70px' }}>
-        <Header title="📚 Level 2 — Words & Sentences" subtitle="A fun Persian classroom: read, listen, build words, and make your first sentences." onBack={onBack} color="#2e9e6e" />
+        <Header title="📚 Level 2 — Words" subtitle="A fun Persian classroom: read, listen, and build words." onBack={onBack} color="#2e9e6e" />
         <div style={{ display: 'flex', flexDirection: 'column', gap: 11 }}>
           {levelTwoLessons.map((item) => (
             <button
