@@ -206,6 +206,33 @@ export function cheer() {
   } catch {}
 }
 
+/** A gentle two-note plop for a newly selected wrong multiple-choice answer. */
+export function oops() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext
+    if (!AC) return
+    ctx = ctx || new AC()
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {})
+
+    const t0 = ctx.currentTime
+    for (const [i, [start, end]] of [[330, 220], [255, 165]].entries()) {
+      const osc = ctx.createOscillator()
+      const gain = ctx.createGain()
+      const at = t0 + i * 0.11
+      osc.type = 'sine'
+      osc.frequency.setValueAtTime(start, at)
+      osc.frequency.exponentialRampToValueAtTime(end, at + 0.16)
+      gain.gain.setValueAtTime(0.0001, at)
+      gain.gain.exponentialRampToValueAtTime(0.16, at + 0.016)
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.19)
+      osc.connect(gain)
+      gain.connect(ctx.destination)
+      osc.start(at)
+      osc.stop(at + 0.21)
+    }
+  } catch {}
+}
+
 /** A short pop and sparkle for completing a two-picture quiz set. */
 export function firework() {
   try {

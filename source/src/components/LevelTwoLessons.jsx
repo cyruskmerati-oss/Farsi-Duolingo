@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { wordAudio } from '../data/audio.js'
 import { levelTwoAdventure, levelTwoLessons } from '../data/level2Lessons.js'
-import { playClip, cheer, firework } from '../audio/engine.js'
+import { playClip, cheer, firework, oops } from '../audio/engine.js'
 import { heading, primaryButton, secondaryButton } from '../ui/tokens.js'
 
 const colors = {
@@ -98,9 +98,17 @@ function WordCard({ item }) {
         gap: 7,
       }}
     >
-      <div aria-hidden="true" style={{ fontSize: '2.3rem', lineHeight: 1.1 }}>
-        {item.emoji}
-      </div>
+      {item.image ? (
+        <img
+          src={item.image}
+          alt=""
+          style={{ width: 118, height: 118, objectFit: 'cover', borderRadius: 15, border: '1.5px solid rgba(184,221,245,.9)' }}
+        />
+      ) : (
+        <div aria-hidden="true" style={{ fontSize: '2.3rem', lineHeight: 1.1 }}>
+          {item.emoji}
+        </div>
+      )}
       <div
         lang="fa"
         dir="rtl"
@@ -131,15 +139,23 @@ function ChoiceActivity({ activity, onComplete, continueLabel = 'Continue →' }
 
   const choose = (choice) => {
     setSelected(choice)
-    if (choice === activity.answer) {
+    if (choice === activity.answer && selected !== activity.answer) {
       cheer()
+    } else if (choice !== activity.answer && choice !== selected) {
+      oops()
     }
   }
 
   return (
     <div style={{ ...cardStyle, padding: 20, marginBottom: 16, textAlign: 'center' }}>
       <div style={{ color: colors.blue, fontWeight: 900, marginBottom: 8 }}>{activity.prompt}</div>
-      {activity.emoji && (
+      {activity.image ? (
+        <img
+          src={activity.image}
+          alt=""
+          style={{ width: 142, height: 142, objectFit: 'cover', borderRadius: 16, border: '1.5px solid rgba(184,221,245,.9)', marginBottom: 10 }}
+        />
+      ) : activity.emoji && (
         <div aria-hidden="true" style={{ fontSize: '3rem', marginBottom: 10 }}>
           {activity.emoji}
         </div>
@@ -194,11 +210,12 @@ function ChoiceActivity({ activity, onComplete, continueLabel = 'Continue →' }
 function pictureChoices(words, correctIndex) {
   const correct = words[correctIndex]
   const distractors = []
+  const visual = (item) => item.image || item.emoji
 
   for (let offset = 1; distractors.length < 2 && offset < words.length; offset += 1) {
     const candidate = words[(correctIndex + offset) % words.length]
     const alreadyUsed = distractors.some((item) => item.persian === candidate.persian)
-    if (candidate.persian !== correct.persian && candidate.emoji !== correct.emoji && !alreadyUsed) {
+    if (candidate.persian !== correct.persian && visual(candidate) !== visual(correct) && !alreadyUsed) {
       distractors.push(candidate)
     }
   }
@@ -243,6 +260,7 @@ function PairPictureQuiz({ words, pairStart, onContinue }) {
   const activity = {
     prompt: 'Which word matches this picture?',
     emoji: item.emoji,
+    image: item.image,
     answer: item.persian,
     choices: pictureChoices(words, wordIndex),
   }
