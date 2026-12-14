@@ -1,3 +1,5 @@
+import classroomImage from '../assets/classroom.png'
+
 // Level 2's themed reading curriculum. Pronunciations and meanings are kept
 // separate so the lesson UI can present each directly beneath the Persian.
 const word = (persian, pronunciation, english, emoji) => ({
@@ -18,8 +20,8 @@ export const levelTwoLessons = [
       word('معلم', 'mo’allem', 'teacher', '👩‍🏫'),
       word('دانش‌آموز', 'dānesh-āmuz', 'student', '🧑‍🎓'),
       word('همکلاسی', 'hamkelāsi', 'classmate', '🧑‍🤝‍🧑'),
-      word('کلاس', 'kelās', 'class', '🧑‍🏫🪑'),
-      word('کتاب', 'ketāb', 'book', '📘'),
+      { ...word('کلاس', 'kelās', 'class', '🪑'), image: classroomImage },
+      word('کتاب', 'ketāb', 'book', '📖'),
       word('دفتر', 'daftar', 'notebook', '📓'),
       word('مداد', 'medād', 'pencil', '✏️'),
       word('خودکار', 'khodkar', 'pen', '🖊️'),
