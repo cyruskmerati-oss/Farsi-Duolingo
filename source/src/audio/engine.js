@@ -233,7 +233,7 @@ export function oops() {
   } catch {}
 }
 
-/** A short pop and sparkle for completing a two-picture quiz set. */
+/** A bright firework fanfare for completing a two-picture quiz set. */
 export function firework() {
   try {
     const AC = window.AudioContext || window.webkitAudioContext
@@ -244,8 +244,8 @@ export function firework() {
     const t0 = ctx.currentTime
     const master = ctx.createGain()
     master.gain.setValueAtTime(0.0001, t0)
-    master.gain.exponentialRampToValueAtTime(0.3, t0 + 0.02)
-    master.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.72)
+    master.gain.exponentialRampToValueAtTime(0.65, t0 + 0.02)
+    master.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.1)
     master.connect(ctx.destination)
 
     const pop = ctx.createOscillator()
@@ -254,27 +254,27 @@ export function firework() {
     pop.frequency.setValueAtTime(190, t0)
     pop.frequency.exponentialRampToValueAtTime(82, t0 + 0.18)
     popGain.gain.setValueAtTime(0.0001, t0)
-    popGain.gain.exponentialRampToValueAtTime(0.55, t0 + 0.012)
-    popGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.2)
+    popGain.gain.exponentialRampToValueAtTime(0.68, t0 + 0.012)
+    popGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.24)
     pop.connect(popGain)
     popGain.connect(master)
     pop.start(t0)
-    pop.stop(t0 + 0.22)
+    pop.stop(t0 + 0.26)
 
-    for (const [i, freq] of [1046.5, 1318.51, 1567.98, 2093].entries()) {
+    for (const [i, freq] of [783.99, 1046.5, 1318.51, 1567.98, 2093].entries()) {
       const sparkle = ctx.createOscillator()
       const gain = ctx.createGain()
-      const at = t0 + 0.12 + i * 0.1
+      const at = t0 + 0.1 + i * 0.13
       sparkle.type = 'triangle'
       sparkle.frequency.setValueAtTime(freq, at)
-      sparkle.frequency.exponentialRampToValueAtTime(freq * 1.45, at + 0.12)
+      sparkle.frequency.exponentialRampToValueAtTime(freq * 1.35, at + 0.16)
       gain.gain.setValueAtTime(0.0001, at)
-      gain.gain.exponentialRampToValueAtTime(0.2, at + 0.012)
-      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.18)
+      gain.gain.exponentialRampToValueAtTime(0.34, at + 0.012)
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.23)
       sparkle.connect(gain)
       gain.connect(master)
       sparkle.start(at)
-      sparkle.stop(at + 0.2)
+      sparkle.stop(at + 0.25)
     }
   } catch {}
 }
