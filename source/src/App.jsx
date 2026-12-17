@@ -20,19 +20,29 @@ export default function App() {
   const [panelOpen, setPanelOpen] = useState(false)
   const music = useRef(null)
   const track = useRef(0)
+  const playsOnTrack = useRef(0)
 
-  // One element, two tracks, cycled. Playback is attempted immediately and
-  // again on the first gesture, because browsers block unprompted audio.
+  // One element, two tracks. Each song plays twice before switching to the
+  // other one. Playback is attempted immediately and again on the first
+  // gesture, because browsers block unprompted audio.
   useEffect(() => {
     const el = new Audio(PLAYLIST[0])
     el.preload = 'auto'
     setVolume(el, baseVolume)
     music.current = el
     registerMusic(el)
+    track.current = 0
+    playsOnTrack.current = 0
 
     const next = () => {
-      track.current = (track.current + 1) % PLAYLIST.length
-      el.src = PLAYLIST[track.current]
+      playsOnTrack.current += 1
+      if (playsOnTrack.current < 2) {
+        el.currentTime = 0
+      } else {
+        playsOnTrack.current = 0
+        track.current = (track.current + 1) % PLAYLIST.length
+        el.src = PLAYLIST[track.current]
+      }
       el.play().catch(() => {})
     }
     el.addEventListener('ended', next)

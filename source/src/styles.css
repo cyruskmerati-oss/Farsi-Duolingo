@@ -25,4 +25,12 @@
       .bb:hover{transform:scale(1.04) translateY(-2px);filter:brightness(1.08);}
       button{cursor:pointer;font-family:inherit;}
       ::-webkit-scrollbar{width:0;}
-    
+
+.fireworks-overlay{position:fixed;inset:0;z-index:10050;overflow:hidden;pointer-events:none;}
+      .firework-burst{position:absolute;width:1px;height:1px;}
+      .firework-flash{position:absolute;left:50%;top:50%;width:20px;height:20px;border-radius:50%;background:var(--firework-color);box-shadow:0 0 14px 7px var(--firework-color);transform:translate(-50%,-50%) scale(.2);opacity:0;animation:firework-flash .48s ease-out var(--firework-delay) both;}
+      .firework-spark{position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:var(--firework-color);box-shadow:0 0 8px 2px var(--firework-color);opacity:0;transform:rotate(var(--firework-angle)) translateY(0) scale(.25);animation:firework-spark 1.45s cubic-bezier(.15,.72,.35,1) var(--firework-delay) both;}
+      .firework-spark:nth-child(3n){width:4px;height:4px;}
+      @keyframes firework-flash{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.35)}100%{opacity:0;transform:translate(-50%,-50%) scale(2.6)}}
+      @keyframes firework-spark{0%{opacity:0;transform:rotate(var(--firework-angle)) translateY(0) scale(.25)}10%{opacity:1}72%{opacity:.92}100%{opacity:0;transform:rotate(var(--firework-angle)) translateY(calc(var(--firework-distance) * -1)) scale(.55)}}
+      @media (prefers-reduced-motion:reduce){.fireworks-overlay{display:none;}}

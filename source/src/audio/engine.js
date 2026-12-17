@@ -285,93 +285,95 @@ export function firework() {
   } catch {}
 }
 
-/** A larger fanfare for tapping Finish after a complete picture quiz. */
+/** A long, joyful firework finale for tapping Finish after a picture quiz. */
 export function grandFirework() {
-  firework()
   try {
     const AC = window.AudioContext || window.webkitAudioContext
     if (!AC) return
     ctx = ctx || new AC()
     if (ctx.state === 'suspended') ctx.resume().catch(() => {})
 
-    const t0 = ctx.currentTime + 0.22
+    const t0 = ctx.currentTime + 0.02
     const master = ctx.createGain()
     master.gain.setValueAtTime(0.0001, t0)
-    master.gain.exponentialRampToValueAtTime(0.72, t0 + 0.025)
-    master.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.65)
+    master.gain.exponentialRampToValueAtTime(0.92, t0 + 0.035)
+    master.gain.setValueAtTime(0.92, t0 + 2.7)
+    master.gain.exponentialRampToValueAtTime(0.0001, t0 + 3.45)
+
+    // Let the finale feel big without letting its layered notes clip or hurt.
     const limiter = ctx.createDynamicsCompressor()
-    limiter.threshold.value = -4
-    limiter.knee.value = 0
-    limiter.ratio.value = 16
+    limiter.threshold.value = -12
+    limiter.knee.value = 8
+    limiter.ratio.value = 18
     limiter.attack.value = 0.003
-    limiter.release.value = 0.12
+    limiter.release.value = 0.22
     master.connect(limiter)
     limiter.connect(ctx.destination)
 
-    const boom = ctx.createOscillator()
-    const boomGain = ctx.createGain()
-    boom.type = 'sine'
-    boom.frequency.setValueAtTime(190, t0)
-    boom.frequency.exponentialRampToValueAtTime(68, t0 + 0.24)
-    boomGain.gain.setValueAtTime(0.0001, t0)
-    boomGain.gain.exponentialRampToValueAtTime(0.55, t0 + 0.012)
-    boomGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.27)
-    boom.connect(boomGain)
-    boomGain.connect(master)
-    boom.start(t0)
-    boom.stop(t0 + 0.29)
-
-    for (const [i, freq] of [523.25, 659.25, 783.99, 1046.5].entries()) {
-      const note = ctx.createOscillator()
+    const tone = (at, start, end, duration, level, type = 'triangle') => {
+      const osc = ctx.createOscillator()
       const gain = ctx.createGain()
-      const at = t0 + 0.08 + i * 0.08
-      note.type = 'triangle'
-      note.frequency.setValueAtTime(freq, at)
+      osc.type = type
+      osc.frequency.setValueAtTime(start, at)
+      osc.frequency.exponentialRampToValueAtTime(end, at + duration)
       gain.gain.setValueAtTime(0.0001, at)
-      gain.gain.exponentialRampToValueAtTime(0.38, at + 0.015)
-      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.38)
-      note.connect(gain)
+      gain.gain.exponentialRampToValueAtTime(level, at + 0.018)
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + duration)
+      osc.connect(gain)
       gain.connect(master)
-      note.start(at)
-      note.stop(at + 0.4)
+      osc.start(at)
+      osc.stop(at + duration + 0.02)
     }
 
-    for (const [i, freq] of [1567.98, 1975.53, 2349.32].entries()) {
-      const sparkle = ctx.createOscillator()
+    const crackle = (at, duration, level) => {
+      const length = Math.floor(ctx.sampleRate * duration)
+      const buffer = ctx.createBuffer(1, length, ctx.sampleRate)
+      const data = buffer.getChannelData(0)
+      for (let index = 0; index < length; index += 1) {
+        const fade = 1 - index / length
+        data[index] = (Math.random() * 2 - 1) * fade * fade
+      }
+      const source = ctx.createBufferSource()
+      const highpass = ctx.createBiquadFilter()
+      const lowpass = ctx.createBiquadFilter()
       const gain = ctx.createGain()
-      const at = t0 + 0.56 + i * 0.14
-      sparkle.type = 'sine'
-      sparkle.frequency.setValueAtTime(freq, at)
-      sparkle.frequency.exponentialRampToValueAtTime(freq * 1.25, at + 0.15)
+      source.buffer = buffer
+      highpass.type = 'highpass'
+      highpass.frequency.value = 1450
+      lowpass.type = 'lowpass'
+      lowpass.frequency.value = 6500
       gain.gain.setValueAtTime(0.0001, at)
-      gain.gain.exponentialRampToValueAtTime(0.34, at + 0.012)
-      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.26)
-      sparkle.connect(gain)
+      gain.gain.exponentialRampToValueAtTime(level, at + 0.035)
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + duration)
+      source.connect(highpass)
+      highpass.connect(lowpass)
+      lowpass.connect(gain)
       gain.connect(master)
-      sparkle.start(at)
-      sparkle.stop(at + 0.28)
+      source.start(at)
+      source.stop(at + duration + 0.02)
     }
 
-    const crackleLength = Math.floor(ctx.sampleRate * 0.42)
-    const crackleBuffer = ctx.createBuffer(1, crackleLength, ctx.sampleRate)
-    const crackleData = crackleBuffer.getChannelData(0)
-    for (let index = 0; index < crackleLength; index += 1) {
-      const fade = 1 - index / crackleLength
-      crackleData[index] = (Math.random() * 2 - 1) * fade * fade
+    const burst = (at, size) => {
+      // A warm boom gives the fireworks their body, instead of a sharp click.
+      tone(at, 155 * size, 42 * size, 0.62, 0.56, 'sine')
+      tone(at + 0.015, 94 * size, 36 * size, 0.76, 0.36, 'sine')
+
+      // A major chord and rising bells make the celebration sound happy.
+      for (const [index, frequency] of [523.25, 659.25, 783.99, 1046.5].entries()) {
+        tone(at + 0.12 + index * 0.07, frequency, frequency * 1.08, 0.62, 0.28, 'triangle')
+      }
+      for (const [index, frequency] of [1318.51, 1567.98, 1975.53, 2349.32, 2637.02].entries()) {
+        tone(at + 0.5 + index * 0.13, frequency, frequency * 1.19, 0.46, 0.23, 'sine')
+      }
+      crackle(at + 0.42, 1.25, 0.26)
     }
-    const crackle = ctx.createBufferSource()
-    const crackleFilter = ctx.createBiquadFilter()
-    const crackleGain = ctx.createGain()
-    crackle.buffer = crackleBuffer
-    crackleFilter.type = 'highpass'
-    crackleFilter.frequency.value = 1050
-    crackleGain.gain.setValueAtTime(0.0001, t0 + 0.35)
-    crackleGain.gain.exponentialRampToValueAtTime(0.32, t0 + 0.39)
-    crackleGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.77)
-    crackle.connect(crackleFilter)
-    crackleFilter.connect(crackleGain)
-    crackleGain.connect(master)
-    crackle.start(t0 + 0.35)
-    crackle.stop(t0 + 0.79)
+
+    // A launch whistle, then two full fireworks that ring out for over 3 seconds.
+    tone(t0 + 0.02, 330, 1260, 0.54, 0.25, 'sine')
+    tone(t0 + 0.1, 650, 1680, 0.43, 0.16, 'triangle')
+    burst(t0 + 0.62, 1)
+    burst(t0 + 1.72, 1.12)
+    tone(t0 + 2.78, 1046.5, 1567.98, 0.52, 0.3, 'triangle')
+    tone(t0 + 2.9, 1318.51, 1975.53, 0.44, 0.24, 'sine')
   } catch {}
 }
