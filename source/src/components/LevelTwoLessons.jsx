@@ -133,14 +133,14 @@ function WordCard({ item }) {
   )
 }
 
-function ChoiceActivity({ activity, onComplete, continueLabel = 'Continue →' }) {
+function ChoiceActivity({ activity, onComplete, onCorrect = cheer, continueLabel = 'Continue →' }) {
   const [selected, setSelected] = useState(null)
   const correct = selected === activity.answer
 
   const choose = (choice) => {
     setSelected(choice)
     if (choice === activity.answer && selected !== activity.answer) {
-      cheer()
+      onCorrect()
     } else if (choice !== activity.answer && choice !== selected) {
       oops()
     }
@@ -273,8 +273,14 @@ function PairPictureQuiz({ words, pairStart, onContinue }) {
       <ChoiceActivity
         key={`${pairStart}-${questionIndex}`}
         activity={activity}
+        onCorrect={() => {
+          if (pair.length === 2 && questionIndex === pair.length - 1) {
+            firework()
+          } else {
+            cheer()
+          }
+        }}
         onComplete={() => {
-          if (pair.length === 2 && questionIndex === pair.length - 1) firework()
           setQuestionIndex((current) => current + 1)
         }}
         continueLabel={questionIndex === pair.length - 1 ? 'Finish picture quiz →' : 'Next picture →'}
