@@ -1,4 +1,5 @@
 import classroomImage from '../assets/classroom.png'
+import pencilSharpenerImage from '../assets/pencil-sharpener.png'
 
 // Level 2's themed reading curriculum. Pronunciations and meanings are kept
 // separate so the lesson UI can present each directly beneath the Persian.
@@ -26,7 +27,7 @@ export const levelTwoLessons = [
       word('مداد', 'medād', 'pencil', '✏️'),
       word('خودکار', 'khodkar', 'pen', '🖊️'),
       word('خط‌کش', 'khatkesh', 'ruler', '📏'),
-      word('مدادتراش', 'medād-tarāsh', 'pencil sharpener', '✏️'),
+      { ...word('مدادتراش', 'medād-tarāsh', 'pencil sharpener', '✏️'), image: pencilSharpenerImage },
       word('پاک‌کن', 'pāk-kon', 'eraser', '🧽'),
       word('ماژیک', 'māzhik', 'marker', '🖍️'),
       word('مداد رنگی', 'medād rangi', 'colored pencil', '🌈✏️'),
