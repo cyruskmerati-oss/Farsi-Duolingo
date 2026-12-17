@@ -206,7 +206,7 @@ export function cheer() {
   } catch {}
 }
 
-/** A gentle two-note plop for a newly selected wrong multiple-choice answer. */
+/** A short, silly wobble for a newly selected wrong multiple-choice answer. */
 export function oops() {
   try {
     const AC = window.AudioContext || window.webkitAudioContext
@@ -215,20 +215,26 @@ export function oops() {
     if (ctx.state === 'suspended') ctx.resume().catch(() => {})
 
     const t0 = ctx.currentTime
-    for (const [i, [start, end]] of [[330, 220], [255, 165]].entries()) {
+    const master = ctx.createGain()
+    master.gain.setValueAtTime(0.0001, t0)
+    master.gain.exponentialRampToValueAtTime(0.55, t0 + 0.015)
+    master.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.54)
+    master.connect(ctx.destination)
+
+    for (const [i, [start, end]] of [[620, 330], [430, 210], [285, 145]].entries()) {
       const osc = ctx.createOscillator()
       const gain = ctx.createGain()
-      const at = t0 + i * 0.11
-      osc.type = 'sine'
+      const at = t0 + i * 0.095
+      osc.type = 'triangle'
       osc.frequency.setValueAtTime(start, at)
-      osc.frequency.exponentialRampToValueAtTime(end, at + 0.16)
+      osc.frequency.exponentialRampToValueAtTime(end, at + 0.18)
       gain.gain.setValueAtTime(0.0001, at)
-      gain.gain.exponentialRampToValueAtTime(0.16, at + 0.016)
-      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.19)
+      gain.gain.exponentialRampToValueAtTime(0.44, at + 0.014)
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.22)
       osc.connect(gain)
-      gain.connect(ctx.destination)
+      gain.connect(master)
       osc.start(at)
-      osc.stop(at + 0.21)
+      osc.stop(at + 0.24)
     }
   } catch {}
 }
@@ -276,5 +282,96 @@ export function firework() {
       sparkle.start(at)
       sparkle.stop(at + 0.25)
     }
+  } catch {}
+}
+
+/** A larger fanfare for tapping Finish after a complete picture quiz. */
+export function grandFirework() {
+  firework()
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext
+    if (!AC) return
+    ctx = ctx || new AC()
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {})
+
+    const t0 = ctx.currentTime + 0.22
+    const master = ctx.createGain()
+    master.gain.setValueAtTime(0.0001, t0)
+    master.gain.exponentialRampToValueAtTime(0.72, t0 + 0.025)
+    master.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.65)
+    const limiter = ctx.createDynamicsCompressor()
+    limiter.threshold.value = -4
+    limiter.knee.value = 0
+    limiter.ratio.value = 16
+    limiter.attack.value = 0.003
+    limiter.release.value = 0.12
+    master.connect(limiter)
+    limiter.connect(ctx.destination)
+
+    const boom = ctx.createOscillator()
+    const boomGain = ctx.createGain()
+    boom.type = 'sine'
+    boom.frequency.setValueAtTime(190, t0)
+    boom.frequency.exponentialRampToValueAtTime(68, t0 + 0.24)
+    boomGain.gain.setValueAtTime(0.0001, t0)
+    boomGain.gain.exponentialRampToValueAtTime(0.55, t0 + 0.012)
+    boomGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.27)
+    boom.connect(boomGain)
+    boomGain.connect(master)
+    boom.start(t0)
+    boom.stop(t0 + 0.29)
+
+    for (const [i, freq] of [523.25, 659.25, 783.99, 1046.5].entries()) {
+      const note = ctx.createOscillator()
+      const gain = ctx.createGain()
+      const at = t0 + 0.08 + i * 0.08
+      note.type = 'triangle'
+      note.frequency.setValueAtTime(freq, at)
+      gain.gain.setValueAtTime(0.0001, at)
+      gain.gain.exponentialRampToValueAtTime(0.38, at + 0.015)
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.38)
+      note.connect(gain)
+      gain.connect(master)
+      note.start(at)
+      note.stop(at + 0.4)
+    }
+
+    for (const [i, freq] of [1567.98, 1975.53, 2349.32].entries()) {
+      const sparkle = ctx.createOscillator()
+      const gain = ctx.createGain()
+      const at = t0 + 0.56 + i * 0.14
+      sparkle.type = 'sine'
+      sparkle.frequency.setValueAtTime(freq, at)
+      sparkle.frequency.exponentialRampToValueAtTime(freq * 1.25, at + 0.15)
+      gain.gain.setValueAtTime(0.0001, at)
+      gain.gain.exponentialRampToValueAtTime(0.34, at + 0.012)
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.26)
+      sparkle.connect(gain)
+      gain.connect(master)
+      sparkle.start(at)
+      sparkle.stop(at + 0.28)
+    }
+
+    const crackleLength = Math.floor(ctx.sampleRate * 0.42)
+    const crackleBuffer = ctx.createBuffer(1, crackleLength, ctx.sampleRate)
+    const crackleData = crackleBuffer.getChannelData(0)
+    for (let index = 0; index < crackleLength; index += 1) {
+      const fade = 1 - index / crackleLength
+      crackleData[index] = (Math.random() * 2 - 1) * fade * fade
+    }
+    const crackle = ctx.createBufferSource()
+    const crackleFilter = ctx.createBiquadFilter()
+    const crackleGain = ctx.createGain()
+    crackle.buffer = crackleBuffer
+    crackleFilter.type = 'highpass'
+    crackleFilter.frequency.value = 1050
+    crackleGain.gain.setValueAtTime(0.0001, t0 + 0.35)
+    crackleGain.gain.exponentialRampToValueAtTime(0.32, t0 + 0.39)
+    crackleGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.77)
+    crackle.connect(crackleFilter)
+    crackleFilter.connect(crackleGain)
+    crackleGain.connect(master)
+    crackle.start(t0 + 0.35)
+    crackle.stop(t0 + 0.79)
   } catch {}
 }
