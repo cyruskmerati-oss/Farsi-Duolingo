@@ -237,9 +237,9 @@ function pictureChoices(words, correctIndex) {
 }
 
 const fireworkBursts = [
-  { left: '17%', top: '29%', color: '#ff5a7a', delay: '.55s' },
-  { left: '52%', top: '19%', color: '#ffd84d', delay: '1.62s' },
-  { left: '83%', top: '33%', color: '#816cff', delay: '2.45s' },
+  { left: '16%', top: '27%', color: '#ff5a7a', delay: '0s' },
+  { left: '51%', top: '18%', color: '#ffd84d', delay: '1.27s' },
+  { left: '84%', top: '30%', color: '#816cff', delay: '2.47s' },
 ]
 
 function CelebrationFireworks() {
@@ -251,12 +251,13 @@ function CelebrationFireworks() {
           key={`${burst.left}-${burst.top}`}
           style={{ left: burst.left, top: burst.top, '--firework-color': burst.color, '--firework-delay': burst.delay }}
         >
+          <span className="firework-launch" />
           <span className="firework-flash" />
-          {Array.from({ length: 12 }, (_, index) => (
+          {Array.from({ length: 20 }, (_, index) => (
             <span
               className="firework-spark"
               key={index}
-              style={{ '--firework-angle': `${index * 30}deg`, '--firework-distance': `${76 + (index % 3) * 12}px` }}
+              style={{ '--firework-angle': `${index * 18}deg`, '--firework-distance': `${116 + (index % 4) * 20}px` }}
             />
           ))}
         </div>
@@ -279,7 +280,7 @@ function PairPictureQuiz({ words, pairStart, onContinue }) {
     grandFirework()
     setCelebrating(true)
     window.clearTimeout(celebrationTimer.current)
-    celebrationTimer.current = window.setTimeout(() => setCelebrating(false), 3600)
+    celebrationTimer.current = window.setTimeout(() => setCelebrating(false), 5100)
   }
 
   if (!item) {

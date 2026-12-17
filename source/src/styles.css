@@ -26,11 +26,16 @@
       button{cursor:pointer;font-family:inherit;}
       ::-webkit-scrollbar{width:0;}
 
-.fireworks-overlay{position:fixed;inset:0;z-index:10050;overflow:hidden;pointer-events:none;}
-      .firework-burst{position:absolute;width:1px;height:1px;}
-      .firework-flash{position:absolute;left:50%;top:50%;width:20px;height:20px;border-radius:50%;background:var(--firework-color);box-shadow:0 0 14px 7px var(--firework-color);transform:translate(-50%,-50%) scale(.2);opacity:0;animation:firework-flash .48s ease-out var(--firework-delay) both;}
-      .firework-spark{position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:var(--firework-color);box-shadow:0 0 8px 2px var(--firework-color);opacity:0;transform:rotate(var(--firework-angle)) translateY(0) scale(.25);animation:firework-spark 1.45s cubic-bezier(.15,.72,.35,1) var(--firework-delay) both;}
-      .firework-spark:nth-child(3n){width:4px;height:4px;}
-      @keyframes firework-flash{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.35)}100%{opacity:0;transform:translate(-50%,-50%) scale(2.6)}}
-      @keyframes firework-spark{0%{opacity:0;transform:rotate(var(--firework-angle)) translateY(0) scale(.25)}10%{opacity:1}72%{opacity:.92}100%{opacity:0;transform:rotate(var(--firework-angle)) translateY(calc(var(--firework-distance) * -1)) scale(.55)}}
+      .fireworks-overlay{position:fixed;inset:0;z-index:10050;overflow:hidden;pointer-events:none;animation:firework-sky 5.1s ease-out both;}
+      .firework-burst{position:absolute;z-index:1;width:1px;height:1px;}
+      .firework-burst::after{content:'';position:absolute;left:50%;top:50%;width:26px;height:26px;border:2px solid var(--firework-color);border-radius:50%;box-shadow:0 0 16px 4px var(--firework-color);opacity:0;transform:translate(-50%,-50%) scale(.15);animation:firework-ring 1.15s ease-out calc(var(--firework-delay) + .5s) both;}
+      .firework-launch{position:absolute;left:50%;bottom:0;width:4px;height:150px;border-radius:4px;background:linear-gradient(0deg,transparent,white 38%,var(--firework-color));box-shadow:0 0 12px 3px var(--firework-color);opacity:0;transform-origin:bottom;animation:firework-launch .55s cubic-bezier(.18,.8,.36,1) var(--firework-delay) both;}
+      .firework-flash{position:absolute;left:50%;top:50%;width:36px;height:36px;border-radius:50%;background:var(--firework-color);box-shadow:0 0 24px 12px var(--firework-color);transform:translate(-50%,-50%) scale(.2);opacity:0;animation:firework-flash .7s ease-out calc(var(--firework-delay) + .52s) both;}
+      .firework-spark{position:absolute;left:50%;top:50%;width:8px;height:8px;border-radius:50%;background:var(--firework-color);box-shadow:0 0 12px 3px var(--firework-color);opacity:0;transform:rotate(var(--firework-angle)) translateY(0) scale(.25);animation:firework-spark 1.9s cubic-bezier(.15,.72,.35,1) calc(var(--firework-delay) + .52s) both;}
+      .firework-spark:nth-child(4n){width:5px;height:5px;}
+      @keyframes firework-sky{0%{background:rgba(7,24,66,0)}12%,82%{background:rgba(7,24,66,.24)}100%{background:rgba(7,24,66,0)}}
+      @keyframes firework-launch{0%{opacity:0;transform:translate(-50%,120px) scaleY(.1)}20%{opacity:1}86%{opacity:1;transform:translate(-50%,0) scaleY(1)}100%{opacity:0;transform:translate(-50%,-3px) scaleY(.9)}}
+      @keyframes firework-flash{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.5)}100%{opacity:0;transform:translate(-50%,-50%) scale(3.4)}}
+      @keyframes firework-ring{0%{opacity:0;transform:translate(-50%,-50%) scale(.15)}18%{opacity:.9}100%{opacity:0;transform:translate(-50%,-50%) scale(5.8)}}
+      @keyframes firework-spark{0%{opacity:0;transform:rotate(var(--firework-angle)) translateY(0) scale(.25)}9%{opacity:1}70%{opacity:.95}100%{opacity:0;transform:rotate(var(--firework-angle)) translateY(calc(var(--firework-distance) * -1)) scale(.6)}}
       @media (prefers-reduced-motion:reduce){.fireworks-overlay{display:none;}}

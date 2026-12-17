@@ -15,6 +15,7 @@
 
 const CLIP_GAIN = 1.8 // pronunciation clips, relative to the recording
 const DUCK_RATIO = 0.05 // music level while a clip plays, relative to base
+const CELEBRATION_DUCK_RATIO = 0.1 // music level while the finale plays
 const MAX_CLIPS = 8
 const WATCHDOG_MS = 10000
 
@@ -23,11 +24,27 @@ let music = null
 let current = null
 let seq = 0
 let watchdog = null
+let celebrationSeq = 0
+let celebrationTimer = null
+let celebrationActive = false
 const clips = new Map() // src -> element, insertion ordered, used as an LRU
 
 export let baseVolume = 0.4
 
 const clamp = (v) => (v > 1 ? 1 : v < 0 ? 0 : v)
+const musicLevel = () => baseVolume * (celebrationActive ? CELEBRATION_DUCK_RATIO : 1)
+
+function duckMusicForCelebration(duration) {
+  const mine = ++celebrationSeq
+  celebrationActive = true
+  if (music) setVolume(music, musicLevel())
+  clearTimeout(celebrationTimer)
+  celebrationTimer = setTimeout(() => {
+    if (mine !== celebrationSeq) return
+    celebrationActive = false
+    if (music) setVolume(music, musicLevel())
+  }, duration)
+}
 
 /** Clip URL. Filenames keep their exact bytes; only encoding is applied. */
 export const clipUrl = (file) => encodeURIComponent(file)
@@ -147,7 +164,7 @@ export function registerMusic(el) {
 /** Listener's chosen music level. The duck is relative to it. */
 export function setBaseVolume(v) {
   baseVolume = v
-  if (music) setVolume(music, v)
+  if (music) setVolume(music, musicLevel())
 }
 
 /**
@@ -167,7 +184,7 @@ export function playClip(file) {
     current = el
     const mine = ++seq
     const restore = () => {
-      if (mine === seq && music) setVolume(music, baseVolume)
+      if (mine === seq && music) setVolume(music, musicLevel())
     }
     if (music) setVolume(music, baseVolume * DUCK_RATIO)
     el.onended = restore
@@ -177,7 +194,7 @@ export function playClip(file) {
     clearTimeout(watchdog)
     watchdog = setTimeout(restore, WATCHDOG_MS)
   } catch {
-    if (music) setVolume(music, baseVolume)
+    if (music) setVolume(music, musicLevel())
   }
 }
 
@@ -292,19 +309,20 @@ export function grandFirework() {
     if (!AC) return
     ctx = ctx || new AC()
     if (ctx.state === 'suspended') ctx.resume().catch(() => {})
+    duckMusicForCelebration(5000)
 
     const t0 = ctx.currentTime + 0.02
     const master = ctx.createGain()
     master.gain.setValueAtTime(0.0001, t0)
-    master.gain.exponentialRampToValueAtTime(0.92, t0 + 0.035)
-    master.gain.setValueAtTime(0.92, t0 + 2.7)
-    master.gain.exponentialRampToValueAtTime(0.0001, t0 + 3.45)
+    master.gain.exponentialRampToValueAtTime(0.98, t0 + 0.035)
+    master.gain.setValueAtTime(0.98, t0 + 3.95)
+    master.gain.exponentialRampToValueAtTime(0.0001, t0 + 4.7)
 
     // Let the finale feel big without letting its layered notes clip or hurt.
     const limiter = ctx.createDynamicsCompressor()
-    limiter.threshold.value = -12
-    limiter.knee.value = 8
-    limiter.ratio.value = 18
+    limiter.threshold.value = -7
+    limiter.knee.value = 6
+    limiter.ratio.value = 12
     limiter.attack.value = 0.003
     limiter.release.value = 0.22
     master.connect(limiter)
@@ -355,25 +373,26 @@ export function grandFirework() {
 
     const burst = (at, size) => {
       // A warm boom gives the fireworks their body, instead of a sharp click.
-      tone(at, 155 * size, 42 * size, 0.62, 0.56, 'sine')
-      tone(at + 0.015, 94 * size, 36 * size, 0.76, 0.36, 'sine')
+      tone(at, 155 * size, 42 * size, 0.68, 0.66, 'sine')
+      tone(at + 0.015, 94 * size, 36 * size, 0.82, 0.46, 'sine')
 
       // A major chord and rising bells make the celebration sound happy.
       for (const [index, frequency] of [523.25, 659.25, 783.99, 1046.5].entries()) {
-        tone(at + 0.12 + index * 0.07, frequency, frequency * 1.08, 0.62, 0.28, 'triangle')
+        tone(at + 0.12 + index * 0.07, frequency, frequency * 1.08, 0.68, 0.34, 'triangle')
       }
       for (const [index, frequency] of [1318.51, 1567.98, 1975.53, 2349.32, 2637.02].entries()) {
-        tone(at + 0.5 + index * 0.13, frequency, frequency * 1.19, 0.46, 0.23, 'sine')
+        tone(at + 0.5 + index * 0.13, frequency, frequency * 1.19, 0.54, 0.28, 'sine')
       }
-      crackle(at + 0.42, 1.25, 0.26)
+      crackle(at + 0.42, 1.38, 0.32)
     }
 
-    // A launch whistle, then two full fireworks that ring out for over 3 seconds.
-    tone(t0 + 0.02, 330, 1260, 0.54, 0.25, 'sine')
-    tone(t0 + 0.1, 650, 1680, 0.43, 0.16, 'triangle')
+    // A launch whistle, then three full fireworks that ring out for almost 5 seconds.
+    tone(t0 + 0.02, 330, 1260, 0.54, 0.32, 'sine')
+    tone(t0 + 0.1, 650, 1680, 0.43, 0.22, 'triangle')
     burst(t0 + 0.62, 1)
-    burst(t0 + 1.72, 1.12)
-    tone(t0 + 2.78, 1046.5, 1567.98, 0.52, 0.3, 'triangle')
-    tone(t0 + 2.9, 1318.51, 1975.53, 0.44, 0.24, 'sine')
+    burst(t0 + 1.82, 1.12)
+    burst(t0 + 3.02, 0.98)
+    tone(t0 + 4.08, 1046.5, 1567.98, 0.58, 0.38, 'triangle')
+    tone(t0 + 4.2, 1318.51, 1975.53, 0.5, 0.32, 'sine')
   } catch {}
 }
