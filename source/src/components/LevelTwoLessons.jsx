@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { wordAudio } from '../data/audio.js'
 import { levelTwoAdventure, levelTwoLessons } from '../data/level2Lessons.js'
 import { playClip, cheer, grandFirework, oops } from '../audio/engine.js'
@@ -236,24 +236,67 @@ function pictureChoices(words, correctIndex) {
   return choices
 }
 
+const fireworkBursts = [
+  { left: '17%', top: '29%', color: '#ff5a7a', delay: '.55s' },
+  { left: '52%', top: '19%', color: '#ffd84d', delay: '1.62s' },
+  { left: '83%', top: '33%', color: '#816cff', delay: '2.45s' },
+]
+
+function CelebrationFireworks() {
+  return (
+    <div className="fireworks-overlay" aria-hidden="true">
+      {fireworkBursts.map((burst) => (
+        <div
+          className="firework-burst"
+          key={`${burst.left}-${burst.top}`}
+          style={{ left: burst.left, top: burst.top, '--firework-color': burst.color, '--firework-delay': burst.delay }}
+        >
+          <span className="firework-flash" />
+          {Array.from({ length: 12 }, (_, index) => (
+            <span
+              className="firework-spark"
+              key={index}
+              style={{ '--firework-angle': `${index * 30}deg`, '--firework-distance': `${76 + (index % 3) * 12}px` }}
+            />
+          ))}
+        </div>
+      ))}
+    </div>
+  )
+}
+
 function PairPictureQuiz({ words, pairStart, onContinue }) {
   const [questionIndex, setQuestionIndex] = useState(0)
+  const [celebrating, setCelebrating] = useState(false)
+  const celebrationTimer = useRef(null)
   const pair = words.slice(pairStart, pairStart + 2)
   const wordIndex = pairStart + questionIndex
   const item = pair[questionIndex]
 
+  useEffect(() => () => window.clearTimeout(celebrationTimer.current), [])
+
+  const celebrate = () => {
+    grandFirework()
+    setCelebrating(true)
+    window.clearTimeout(celebrationTimer.current)
+    celebrationTimer.current = window.setTimeout(() => setCelebrating(false), 3600)
+  }
+
   if (!item) {
     return (
-      <div style={{ ...cardStyle, padding: 22, textAlign: 'center' }}>
-        <div aria-hidden="true" style={{ fontSize: '2.5rem' }}>🎉 🖼️</div>
-        <div lang="fa" dir="rtl" style={{ color: colors.green, fontFamily: "'Vazirmatn',serif", fontSize: '1.55rem', fontWeight: 900, marginTop: 7 }}>
-          آفرین! 🌟
+      <>
+        {celebrating && <CelebrationFireworks />}
+        <div style={{ ...cardStyle, padding: 22, textAlign: 'center' }}>
+          <div aria-hidden="true" style={{ fontSize: '2.5rem' }}>🎉 🖼️</div>
+          <div lang="fa" dir="rtl" style={{ color: colors.green, fontFamily: "'Vazirmatn',serif", fontSize: '1.55rem', fontWeight: 900, marginTop: 7 }}>
+            آفرین! 🌟
+          </div>
+          <div style={{ color: colors.ink, fontWeight: 800, marginTop: 5 }}>You finished this picture quiz!</div>
+          <button className="bb" onClick={onContinue} style={{ ...primaryButton, marginTop: 15 }}>
+            Continue learning →
+          </button>
         </div>
-        <div style={{ color: colors.ink, fontWeight: 800, marginTop: 5 }}>You finished this picture quiz!</div>
-        <button className="bb" onClick={onContinue} style={{ ...primaryButton, marginTop: 15 }}>
-          Continue learning →
-        </button>
-      </div>
+      </>
     )
   }
 
@@ -267,6 +310,7 @@ function PairPictureQuiz({ words, pairStart, onContinue }) {
 
   return (
     <>
+      {celebrating && <CelebrationFireworks />}
       <div style={{ textAlign: 'center', color: colors.pale, fontSize: '.8rem', fontWeight: 800, margin: '4px 0 8px' }}>
         Picture quiz · {questionIndex + 1} of {pair.length}
       </div>
@@ -274,7 +318,7 @@ function PairPictureQuiz({ words, pairStart, onContinue }) {
         key={`${pairStart}-${questionIndex}`}
         activity={activity}
         onComplete={() => {
-          if (questionIndex === pair.length - 1) grandFirework()
+          if (questionIndex === pair.length - 1) celebrate()
           setQuestionIndex((current) => current + 1)
         }}
         continueLabel={questionIndex === pair.length - 1 ? 'Finish picture quiz →' : 'Next picture →'}
