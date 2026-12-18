@@ -46,6 +46,24 @@ function duckMusicForCelebration(duration) {
   }, duration)
 }
 
+/** Say the celebration in the friendliest high English device voice available. */
+function sayHooray() {
+  try {
+    if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) return
+    const speech = window.speechSynthesis
+    const englishVoices = speech.getVoices().filter((voice) => /^en([_-]|$)/i.test(voice.lang))
+    const voice = englishVoices.find((item) => /child|kid|young|girl|zira|jenny|samantha|aria|ava/i.test(item.name)) || englishVoices[0]
+    const utterance = new SpeechSynthesisUtterance('Hooray!')
+    utterance.lang = voice?.lang || 'en-US'
+    utterance.rate = 1.08
+    utterance.pitch = 1.6
+    utterance.volume = 1
+    if (voice) utterance.voice = voice
+    speech.cancel()
+    speech.speak(utterance)
+  } catch {}
+}
+
 /** Clip URL. Filenames keep their exact bytes; only encoding is applied. */
 export const clipUrl = (file) => encodeURIComponent(file)
 
@@ -302,21 +320,22 @@ export function firework() {
   } catch {}
 }
 
-/** A long, joyful firework finale for tapping Finish after a picture quiz. */
+/** A childlike hooray followed by a bright, joyful firework finale. */
 export function grandFirework() {
   try {
     const AC = window.AudioContext || window.webkitAudioContext
     if (!AC) return
     ctx = ctx || new AC()
     if (ctx.state === 'suspended') ctx.resume().catch(() => {})
-    duckMusicForCelebration(5000)
+    duckMusicForCelebration(5300)
+    sayHooray()
 
     const t0 = ctx.currentTime + 0.02
     const master = ctx.createGain()
     master.gain.setValueAtTime(0.0001, t0)
-    master.gain.exponentialRampToValueAtTime(0.98, t0 + 0.035)
-    master.gain.setValueAtTime(0.98, t0 + 3.95)
-    master.gain.exponentialRampToValueAtTime(0.0001, t0 + 4.7)
+    master.gain.exponentialRampToValueAtTime(0.92, t0 + 0.04)
+    master.gain.setValueAtTime(0.92, t0 + 4.12)
+    master.gain.exponentialRampToValueAtTime(0.0001, t0 + 4.9)
 
     // Let the finale feel big without letting its layered notes clip or hurt.
     const limiter = ctx.createDynamicsCompressor()
@@ -371,28 +390,28 @@ export function grandFirework() {
       source.stop(at + duration + 0.02)
     }
 
-    const burst = (at, size) => {
-      // A warm boom gives the fireworks their body, instead of a sharp click.
-      tone(at, 155 * size, 42 * size, 0.68, 0.66, 'sine')
-      tone(at + 0.015, 94 * size, 36 * size, 0.82, 0.46, 'sine')
+    const burst = (at, size, chord) => {
+      // Rounded booms, then sparkling bells: more joyful than a harsh synth sweep.
+      tone(at, 176 * size, 62 * size, 0.46, 0.46, 'sine')
+      tone(at + 0.02, 108 * size, 44 * size, 0.58, 0.28, 'triangle')
+      crackle(at + 0.05, 0.82, 0.3)
 
-      // A major chord and rising bells make the celebration sound happy.
-      for (const [index, frequency] of [523.25, 659.25, 783.99, 1046.5].entries()) {
-        tone(at + 0.12 + index * 0.07, frequency, frequency * 1.08, 0.68, 0.34, 'triangle')
+      for (const [index, frequency] of chord.entries()) {
+        tone(at + 0.15 + index * 0.075, frequency, frequency, 0.74, 0.3, 'sine')
       }
-      for (const [index, frequency] of [1318.51, 1567.98, 1975.53, 2349.32, 2637.02].entries()) {
-        tone(at + 0.5 + index * 0.13, frequency, frequency * 1.19, 0.54, 0.28, 'sine')
+      for (const [index, frequency] of [1567.98, 1975.53, 2349.32, 2637.02].entries()) {
+        tone(at + 0.56 + index * 0.12, frequency, frequency, 0.52, 0.22, 'triangle')
       }
-      crackle(at + 0.42, 1.38, 0.32)
     }
 
-    // A launch whistle, then three full fireworks that ring out for almost 5 seconds.
-    tone(t0 + 0.02, 330, 1260, 0.54, 0.32, 'sine')
-    tone(t0 + 0.1, 650, 1680, 0.43, 0.22, 'triangle')
-    burst(t0 + 0.62, 1)
-    burst(t0 + 1.82, 1.12)
-    burst(t0 + 3.02, 0.98)
-    tone(t0 + 4.08, 1046.5, 1567.98, 0.58, 0.38, 'triangle')
-    tone(t0 + 4.2, 1318.51, 1975.53, 0.5, 0.32, 'sine')
+    // Leave space for “Hooray!”, then build into a three-burst grand finale.
+    tone(t0 + 0.24, 880, 1320, 0.32, 0.16, 'sine')
+    tone(t0 + 0.36, 1046.5, 1567.98, 0.36, 0.18, 'triangle')
+    burst(t0 + 0.74, 1, [659.25, 783.99, 987.77, 1318.51])
+    burst(t0 + 1.96, 1.1, [783.99, 987.77, 1174.66, 1567.98])
+    burst(t0 + 3.16, 1.18, [1046.5, 1318.51, 1567.98, 2093])
+    tone(t0 + 4.24, 1046.5, 1046.5, 0.62, 0.34, 'sine')
+    tone(t0 + 4.36, 1318.51, 1318.51, 0.58, 0.3, 'triangle')
+    tone(t0 + 4.48, 2093, 2093, 0.5, 0.26, 'sine')
   } catch {}
 }
