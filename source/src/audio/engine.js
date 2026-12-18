@@ -46,24 +46,6 @@ function duckMusicForCelebration(duration) {
   }, duration)
 }
 
-/** Say the celebration in the friendliest high English device voice available. */
-function sayHooray() {
-  try {
-    if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) return
-    const speech = window.speechSynthesis
-    const englishVoices = speech.getVoices().filter((voice) => /^en([_-]|$)/i.test(voice.lang))
-    const voice = englishVoices.find((item) => /child|kid|young|girl|zira|jenny|samantha|aria|ava/i.test(item.name)) || englishVoices[0]
-    const utterance = new SpeechSynthesisUtterance('Hooray!')
-    utterance.lang = voice?.lang || 'en-US'
-    utterance.rate = 1.08
-    utterance.pitch = 1.6
-    utterance.volume = 1
-    if (voice) utterance.voice = voice
-    speech.cancel()
-    speech.speak(utterance)
-  } catch {}
-}
-
 /** Clip URL. Filenames keep their exact bytes; only encoding is applied. */
 export const clipUrl = (file) => encodeURIComponent(file)
 
@@ -241,7 +223,7 @@ export function cheer() {
   } catch {}
 }
 
-/** A short, silly wobble for a newly selected wrong multiple-choice answer. */
+/** A short, friendly two-syllable “uh-oh” for a wrong answer. */
 export function oops() {
   try {
     const AC = window.AudioContext || window.webkitAudioContext
@@ -252,25 +234,29 @@ export function oops() {
     const t0 = ctx.currentTime
     const master = ctx.createGain()
     master.gain.setValueAtTime(0.0001, t0)
-    master.gain.exponentialRampToValueAtTime(0.55, t0 + 0.015)
-    master.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.54)
+    master.gain.exponentialRampToValueAtTime(0.56, t0 + 0.015)
+    master.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.62)
     master.connect(ctx.destination)
 
-    for (const [i, [start, end]] of [[620, 330], [430, 210], [285, 145]].entries()) {
-      const osc = ctx.createOscillator()
-      const gain = ctx.createGain()
-      const at = t0 + i * 0.095
-      osc.type = 'triangle'
-      osc.frequency.setValueAtTime(start, at)
-      osc.frequency.exponentialRampToValueAtTime(end, at + 0.18)
-      gain.gain.setValueAtTime(0.0001, at)
-      gain.gain.exponentialRampToValueAtTime(0.44, at + 0.014)
-      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.22)
-      osc.connect(gain)
-      gain.connect(master)
-      osc.start(at)
-      osc.stop(at + 0.24)
+    const syllable = (at, start, end) => {
+      for (const [type, multiplier, level] of [['triangle', 1, 0.38], ['sine', 2.15, 0.12]]) {
+        const osc = ctx.createOscillator()
+        const gain = ctx.createGain()
+        osc.type = type
+        osc.frequency.setValueAtTime(start * multiplier, at)
+        osc.frequency.exponentialRampToValueAtTime(end * multiplier, at + 0.2)
+        gain.gain.setValueAtTime(0.0001, at)
+        gain.gain.exponentialRampToValueAtTime(level, at + 0.014)
+        gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.22)
+        osc.connect(gain)
+        gain.connect(master)
+        osc.start(at)
+        osc.stop(at + 0.24)
+      }
     }
+
+    syllable(t0, 470, 350)
+    syllable(t0 + 0.26, 330, 225)
   } catch {}
 }
 
@@ -320,30 +306,28 @@ export function firework() {
   } catch {}
 }
 
-/** A childlike hooray followed by a bright, joyful firework finale. */
+/** A single, punchy game-style firework for finishing a picture quiz. */
 export function grandFirework() {
   try {
     const AC = window.AudioContext || window.webkitAudioContext
     if (!AC) return
     ctx = ctx || new AC()
     if (ctx.state === 'suspended') ctx.resume().catch(() => {})
-    duckMusicForCelebration(5300)
-    sayHooray()
+    duckMusicForCelebration(3600)
 
     const t0 = ctx.currentTime + 0.02
     const master = ctx.createGain()
     master.gain.setValueAtTime(0.0001, t0)
-    master.gain.exponentialRampToValueAtTime(0.92, t0 + 0.04)
-    master.gain.setValueAtTime(0.92, t0 + 4.12)
-    master.gain.exponentialRampToValueAtTime(0.0001, t0 + 4.9)
+    master.gain.exponentialRampToValueAtTime(0.96, t0 + 0.03)
+    master.gain.setValueAtTime(0.96, t0 + 2.18)
+    master.gain.exponentialRampToValueAtTime(0.0001, t0 + 3.18)
 
-    // Let the finale feel big without letting its layered notes clip or hurt.
     const limiter = ctx.createDynamicsCompressor()
-    limiter.threshold.value = -7
-    limiter.knee.value = 6
-    limiter.ratio.value = 12
+    limiter.threshold.value = -6
+    limiter.knee.value = 7
+    limiter.ratio.value = 14
     limiter.attack.value = 0.003
-    limiter.release.value = 0.22
+    limiter.release.value = 0.2
     master.connect(limiter)
     limiter.connect(ctx.destination)
 
@@ -354,7 +338,7 @@ export function grandFirework() {
       osc.frequency.setValueAtTime(start, at)
       osc.frequency.exponentialRampToValueAtTime(end, at + duration)
       gain.gain.setValueAtTime(0.0001, at)
-      gain.gain.exponentialRampToValueAtTime(level, at + 0.018)
+      gain.gain.exponentialRampToValueAtTime(level, at + 0.014)
       gain.gain.exponentialRampToValueAtTime(0.0001, at + duration)
       osc.connect(gain)
       gain.connect(master)
@@ -362,7 +346,7 @@ export function grandFirework() {
       osc.stop(at + duration + 0.02)
     }
 
-    const crackle = (at, duration, level) => {
+    const noise = (at, duration, level, type, frequency) => {
       const length = Math.floor(ctx.sampleRate * duration)
       const buffer = ctx.createBuffer(1, length, ctx.sampleRate)
       const data = buffer.getChannelData(0)
@@ -371,47 +355,37 @@ export function grandFirework() {
         data[index] = (Math.random() * 2 - 1) * fade * fade
       }
       const source = ctx.createBufferSource()
-      const highpass = ctx.createBiquadFilter()
-      const lowpass = ctx.createBiquadFilter()
+      const filter = ctx.createBiquadFilter()
       const gain = ctx.createGain()
       source.buffer = buffer
-      highpass.type = 'highpass'
-      highpass.frequency.value = 1450
-      lowpass.type = 'lowpass'
-      lowpass.frequency.value = 6500
+      filter.type = type
+      filter.frequency.value = frequency
+      filter.Q.value = 0.8
       gain.gain.setValueAtTime(0.0001, at)
-      gain.gain.exponentialRampToValueAtTime(level, at + 0.035)
+      gain.gain.exponentialRampToValueAtTime(level, at + 0.018)
       gain.gain.exponentialRampToValueAtTime(0.0001, at + duration)
-      source.connect(highpass)
-      highpass.connect(lowpass)
-      lowpass.connect(gain)
+      source.connect(filter)
+      filter.connect(gain)
       gain.connect(master)
       source.start(at)
       source.stop(at + duration + 0.02)
     }
 
-    const burst = (at, size, chord) => {
-      // Rounded booms, then sparkling bells: more joyful than a harsh synth sweep.
-      tone(at, 176 * size, 62 * size, 0.46, 0.46, 'sine')
-      tone(at + 0.02, 108 * size, 44 * size, 0.58, 0.28, 'triangle')
-      crackle(at + 0.05, 0.82, 0.3)
+    // One rising rocket, then one big boom with a long joyful sparkle tail.
+    tone(t0 + 0.04, 340, 1480, 0.48, 0.21, 'sine')
+    tone(t0 + 0.13, 720, 1850, 0.35, 0.12, 'triangle')
 
-      for (const [index, frequency] of chord.entries()) {
-        tone(at + 0.15 + index * 0.075, frequency, frequency, 0.74, 0.3, 'sine')
-      }
-      for (const [index, frequency] of [1567.98, 1975.53, 2349.32, 2637.02].entries()) {
-        tone(at + 0.56 + index * 0.12, frequency, frequency, 0.52, 0.22, 'triangle')
-      }
+    const boomAt = t0 + 0.58
+    tone(boomAt, 142, 42, 0.54, 0.74, 'sine')
+    tone(boomAt + 0.012, 236, 62, 0.34, 0.34, 'triangle')
+    noise(boomAt, 0.26, 0.62, 'lowpass', 1050)
+    noise(boomAt + 0.055, 1.65, 0.32, 'highpass', 1350)
+
+    for (const [index, frequency] of [1046.5, 1318.51, 1567.98, 1975.53, 2349.32, 2637.02].entries()) {
+      tone(boomAt + 0.12 + index * 0.09, frequency, frequency, 0.54, 0.25, 'sine')
     }
-
-    // Leave space for “Hooray!”, then build into a three-burst grand finale.
-    tone(t0 + 0.24, 880, 1320, 0.32, 0.16, 'sine')
-    tone(t0 + 0.36, 1046.5, 1567.98, 0.36, 0.18, 'triangle')
-    burst(t0 + 0.74, 1, [659.25, 783.99, 987.77, 1318.51])
-    burst(t0 + 1.96, 1.1, [783.99, 987.77, 1174.66, 1567.98])
-    burst(t0 + 3.16, 1.18, [1046.5, 1318.51, 1567.98, 2093])
-    tone(t0 + 4.24, 1046.5, 1046.5, 0.62, 0.34, 'sine')
-    tone(t0 + 4.36, 1318.51, 1318.51, 0.58, 0.3, 'triangle')
-    tone(t0 + 4.48, 2093, 2093, 0.5, 0.26, 'sine')
+    tone(boomAt + 1.35, 1046.5, 1046.5, 0.72, 0.28, 'triangle')
+    tone(boomAt + 1.47, 1318.51, 1318.51, 0.64, 0.24, 'sine')
+    tone(boomAt + 1.59, 1567.98, 1567.98, 0.56, 0.2, 'triangle')
   } catch {}
 }

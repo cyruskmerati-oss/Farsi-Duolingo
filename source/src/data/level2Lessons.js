@@ -1,4 +1,5 @@
 import classroomImage from '../assets/classroom.png'
+import bookImage from '../assets/book.png'
 import pencilSharpenerImage from '../assets/pencil-sharpener.png'
 
 // Level 2's themed reading curriculum. Pronunciations and meanings are kept
@@ -22,7 +23,7 @@ export const levelTwoLessons = [
       word('دانش‌آموز', 'dānesh-āmuz', 'student', '🧑‍🎓'),
       word('همکلاسی', 'hamkelāsi', 'classmate', '🧑‍🤝‍🧑'),
       { ...word('کلاس', 'kelās', 'class', '🪑'), image: classroomImage },
-      word('کتاب', 'ketāb', 'book', '📖'),
+      { ...word('کتاب', 'ketāb', 'book', '📖'), image: bookImage },
       word('دفتر', 'daftar', 'notebook', '📓'),
       word('مداد', 'medād', 'pencil', '✏️'),
       word('خودکار', 'khodkar', 'pen', '🖊️'),
