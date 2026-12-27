@@ -237,10 +237,15 @@ function pictureChoices(words, correctIndex) {
 }
 
 const fireworkBursts = [
-  { left: '16%', top: '27%', color: '#ff5a7a', delay: '0s' },
-  { left: '51%', top: '18%', color: '#ffd84d', delay: '1.27s' },
-  { left: '84%', top: '30%', color: '#816cff', delay: '2.47s' },
+  { left: '19%', top: '30%', color: '#ff648f', accent: '#ffdb72', delay: '0s' },
+  { left: '78%', top: '28%', color: '#48dbff', accent: '#dbb5ff', delay: '.38s' },
+  { left: '50%', top: '17%', color: '#ffe36b', accent: '#ff8eb9', delay: '.9s' },
+  { left: '13%', top: '55%', color: '#9c86ff', accent: '#70f1d2', delay: '1.38s' },
+  { left: '85%', top: '54%', color: '#ff8a63', accent: '#fff18a', delay: '1.8s' },
+  { left: '50%', top: '36%', color: '#76f0c5', accent: '#fff18a', delay: '2.3s' },
 ]
+
+const confettiColors = ['#ff6f96', '#ffd75a', '#77e8db', '#ab96ff', '#ffffff']
 
 function CelebrationFireworks() {
   return (
@@ -249,18 +254,31 @@ function CelebrationFireworks() {
         <div
           className="firework-burst"
           key={`${burst.left}-${burst.top}`}
-          style={{ left: burst.left, top: burst.top, '--firework-color': burst.color, '--firework-delay': burst.delay }}
+          style={{ left: burst.left, top: burst.top, '--firework-color': burst.color, '--firework-accent': burst.accent, '--firework-delay': burst.delay }}
         >
           <span className="firework-launch" />
           <span className="firework-flash" />
-          {Array.from({ length: 20 }, (_, index) => (
+          {Array.from({ length: 24 }, (_, index) => (
             <span
               className="firework-spark"
               key={index}
-              style={{ '--firework-angle': `${index * 18}deg`, '--firework-distance': `${116 + (index % 4) * 20}px` }}
+              style={{ '--firework-angle': `${index * 15}deg`, '--firework-distance': `${120 + (index % 4) * 24}px` }}
             />
           ))}
         </div>
+      ))}
+      {Array.from({ length: 42 }, (_, index) => (
+        <span
+          className="firework-confetti"
+          key={`confetti-${index}`}
+          style={{
+            left: `${(index * 43 + 5) % 100}%`,
+            '--confetti-color': confettiColors[index % confettiColors.length],
+            '--confetti-delay': `${0.6 + (index % 8) * 0.19}s`,
+            '--confetti-drift': `${(index % 2 ? 1 : -1) * (25 + (index % 5) * 12)}px`,
+            '--confetti-spin': `${(index % 2 ? 1 : -1) * (300 + (index % 4) * 90)}deg`,
+          }}
+        />
       ))}
     </div>
   )
